@@ -112,6 +112,22 @@ export default async function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <head>
+        {/* Google tag for Google Ads. Not loaded on the admin panel, which shows customer names and phone numbers. */}
+        <script
+          id="google-tag"
+          dangerouslySetInnerHTML={{
+            __html: `if (!location.pathname.startsWith('/admin')) {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function(){dataLayer.push(arguments);};
+  gtag('js', new Date());
+  gtag('config', 'AW-18589494871');
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://www.googletagmanager.com/gtag/js?id=AW-18589494871';
+  document.head.appendChild(s);
+}`,
+          }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
