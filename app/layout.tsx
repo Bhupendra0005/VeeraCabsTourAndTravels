@@ -112,7 +112,8 @@ export default async function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <head>
-        {/* Google tag for Google Ads. Not loaded on the admin panel, which shows customer names and phone numbers. */}
+        {/* GTM container GTM-P957WD76, which holds the Google Ads tag AW-18589494871: one script serves both, so do not
+            add a separate gtag/js loader. Not loaded on the admin panel, which shows customer names and phone numbers. */}
         <script
           id="google-tag"
           dangerouslySetInnerHTML={{
@@ -121,9 +122,10 @@ export default async function RootLayout({
   window.gtag = function(){dataLayer.push(arguments);};
   gtag('js', new Date());
   gtag('config', 'AW-18589494871');
+  dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
   var s = document.createElement('script');
   s.async = true;
-  s.src = 'https://www.googletagmanager.com/gtag/js?id=AW-18589494871';
+  s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-P957WD76';
   document.head.appendChild(s);
 }`,
           }}
