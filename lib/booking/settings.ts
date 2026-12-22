@@ -74,10 +74,10 @@ export const BOOKING_SETTINGS_FIELDS: Field[] = [
     type: "number",
     key: "partPayPercent",
     label: "Advance for part payment (%)",
-    min: 5,
+    min: 0,
     max: 100,
     step: 1,
-    hint: "Share of the total paid online to reserve the cab.",
+    hint: "Share of the total paid online to reserve the cab. 0 = no advance: the booking is confirmed at once and the customer pays the driver.",
   },
   {
     type: "number",

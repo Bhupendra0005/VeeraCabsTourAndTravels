@@ -221,7 +221,7 @@ export default async function BookingPage({
                     <CheckCircle2 className="size-7" aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="font-(family-name:--font-display) text-xl font-extrabold leading-tight">Payment received. Your booking is confirmed!</p>
+                    <p className="font-(family-name:--font-display) text-xl font-extrabold leading-tight">{paid > 0 ? "Payment received. Your booking is confirmed!" : "Your booking is confirmed!"}</p>
                     <p className="mt-1 text-sm text-white/90">
                       We have emailed your ticket and invoice to {booking.traveller_email}. Your driver and cab details will be shared with you before pickup.
                     </p>

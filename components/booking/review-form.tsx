@@ -317,6 +317,12 @@ export function ReviewForm(props: Props) {
         acceptTerms: accepted,
       });
 
+      if (order.confirmed) {
+        // 0% advance: the booking is confirmed already, there is nothing to pay online
+        router.replace(`/bookings/${order.bookingId}?paid=1`);
+        return;
+      }
+
       const result = await openCheckout(order, { name, email, contact: `+91${phone}` });
       if (!result) {
         setPendingBooking(order.bookingId);
@@ -584,7 +590,7 @@ export function ReviewForm(props: Props) {
               <input type="radio" name="payMode" checked={payMode === "part"} onChange={() => setPayMode("part")} />
               <span className="flex-1">
                 <b className="flex justify-between gap-3">
-                  <span className="flex flex-wrap items-center gap-2">Part Pay <em className="mmt-badge">Pay less now</em></span> <span>{formatINR(part.payNow)}</span>
+                  <span className="flex flex-wrap items-center gap-2">Part Pay <em className="mmt-badge">{part.payNow > 0 ? "Pay less now" : "Pay later"}</em></span> <span>{formatINR(part.payNow)}</span>
                 </b>
                 <small>Pay rest to the driver ({formatINR(part.total - part.payNow)})</small>
               </span>
@@ -603,7 +609,9 @@ export function ReviewForm(props: Props) {
             <p className="rv-info">
               <Info aria-hidden="true" />
               <span>
-                {props.rules.partPayPercent}% now. Pay the balance to the driver at the end of the trip, or online until {describeMinutes(props.rules.balanceCutoffHours * 60)} before departure.
+                {props.rules.partPayPercent > 0
+                  ? `${props.rules.partPayPercent}% now. Pay the balance to the driver at the end of the trip, or online until ${describeMinutes(props.rules.balanceCutoffHours * 60)} before departure.`
+                  : `Nothing to pay now. Pay the full amount to the driver at the end of the trip, or online until ${describeMinutes(props.rules.balanceCutoffHours * 60)} before departure.`}
               </span>
             </p>
           ) : null}
@@ -660,11 +668,11 @@ export function ReviewForm(props: Props) {
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-panel/95 px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(15,27,45,0.12)] backdrop-blur min-[860px]:hidden">
         <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-4">
           <div className="min-w-0 shrink-0">
-            <p className="text-xs leading-tight text-muted">{payMode === "part" ? "Pay now (part pay)" : "Pay now (full)"}</p>
+            <p className="text-xs leading-tight text-muted">{payMode === "part" ? (quote.payNow > 0 ? "Pay now (part pay)" : "Pay now (no advance)") : "Pay now (full)"}</p>
             <b className="mt-1 block font-(family-name:--font-display) text-2xl leading-none">{formatINR(quote.payNow)}</b>
           </div>
           <button type="submit" className="btn btn-gold min-h-12 min-w-0 flex-1 text-base" disabled={busy}>
-            {busy ? "Please wait..." : "Pay now"}
+            {busy ? "Please wait..." : quote.payNow > 0 ? "Pay now" : "Confirm booking"}
           </button>
         </div>
       </div>

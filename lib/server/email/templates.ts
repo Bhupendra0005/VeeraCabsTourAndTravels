@@ -230,7 +230,7 @@ export function ownerAlertEmail(site: SiteData, b: BookingRow, alert: { kind: "n
     html: layout(
       site,
       isNew ? "New booking received" : "Booking cancelled by the customer",
-      `<p style="margin:0">${isNew ? "A customer booked and paid online. Assign a driver and cab from the admin." : "The customer cancelled this booking. The cab is free again for this time."}</p>
+      `<p style="margin:0">${isNew ? (alert.paid > 0 ? "A customer booked and paid online. Assign a driver and cab from the admin." : "A customer booked without paying anything online (0% advance): they pay the driver. Assign a driver and cab from the admin.") : "The customer cancelled this booking. The cab is free again for this time."}</p>
 ${tripBlock(b)}
 ${card("Customer", customer)}
 ${card(isNew ? "Payment" : "Refund", money, "blue")}

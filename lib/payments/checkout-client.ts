@@ -46,7 +46,7 @@ function loadScript(): Promise<void> {
   return loading;
 }
 
-export type PayOrder = { bookingId: string; orderId: string; amount: number; keyId: string; ref: string };
+export type PayOrder = { bookingId: string; orderId: string; amount: number; keyId: string; ref: string; confirmed?: boolean };
 
 /** Opens Checkout. Resolves with the signed response, or null if the customer closed the window. */
 export async function openCheckout(

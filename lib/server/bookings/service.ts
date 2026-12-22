@@ -573,6 +573,8 @@ export type CheckoutOrder = {
   amount: number;
   keyId: string;
   ref: string;
+  /** True when nothing has to be paid now (0% advance): the booking is already confirmed and no payment window is opened. */
+  confirmed?: boolean;
 };
 
 /** Throws when the owner has blocked this customer from booking online. */
@@ -778,6 +780,22 @@ export async function createBooking(customerId: string, input: BookingInput): Pr
     console.error("Could not save profile details from the booking", error);
   }
 
+  // 0% advance (Admin > Booking settings): nothing to pay online, so the booking is confirmed straight away and the customer pays the driver
+  if (quote.payNow <= 0) {
+    const { data: confirmed, error: confirmError } = await db()
+      .from("bookings")
+      .update({ status: "confirmed", confirmed_at: new Date().toISOString() })
+      .eq("id", booking.id)
+      .eq("status", "pending_payment")
+      .select(BOOKING_COLUMNS);
+    if (confirmError || !confirmed?.length) {
+      await db().from("bookings").delete().eq("id", booking.id); // nothing was charged and nothing was confirmed
+      throw confirmError ?? new Error("Could not confirm the booking");
+    }
+    queueConfirmation(confirmed[0] as unknown as BookingRow);
+    return { bookingId: booking.id, orderId: "", amount: 0, keyId: "", ref: booking.ref, confirmed: true };
+  }
+
   try {
     return await newOrder(booking, input.payMode === "full" ? "full" : "advance", quote.payNow);
   } catch (error) {
@@ -892,19 +910,25 @@ export async function confirmPayment(orderId: string, razorpayPaymentId: string,
       .select(BOOKING_COLUMNS);
     if (confirmError) throw confirmError;
     if (confirmed?.length) {
-      const confirmedBooking = confirmed[0] as unknown as BookingRow;
-      // `after` keeps the request alive until the ticket and invoice are generated and sent. A bare `void sendConfirmation()` is
-      // cut off as soon as the response goes out (the customer then never got the mail), and Razorpay's webhook answers fast.
-      after(async () => {
-        if (!(await sendConfirmation(confirmedBooking))) {
-          // one more try a few seconds later: a first failure is usually a short Brevo or network hiccup
-          await new Promise((resolve) => setTimeout(resolve, 4000));
-          await sendConfirmation(confirmedBooking);
-        }
-        await notifyOwner(confirmedBooking, "new");
-      });
+      queueConfirmation(confirmed[0] as unknown as BookingRow);
     }
   }
+}
+
+/**
+ * Sends the ticket and invoice and alerts the owner once a booking is confirmed.
+ * `after` keeps the request alive until the ticket and invoice are generated and sent. A bare `void sendConfirmation()` is
+ * cut off as soon as the response goes out (the customer then never got the mail), and Razorpay's webhook answers fast.
+ */
+function queueConfirmation(confirmedBooking: BookingRow) {
+  after(async () => {
+    if (!(await sendConfirmation(confirmedBooking))) {
+      // one more try a few seconds later: a first failure is usually a short Brevo or network hiccup
+      await new Promise((resolve) => setTimeout(resolve, 4000));
+      await sendConfirmation(confirmedBooking);
+    }
+    await notifyOwner(confirmedBooking, "new");
+  });
 }
 
 /** Server-side check of a checkout result against Razorpay itself (never trust browser-sent status). */

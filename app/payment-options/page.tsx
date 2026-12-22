@@ -63,10 +63,11 @@ export default async function PaymentOptionsPage() {
   const [methods, rules, site] = await Promise.all([getPaymentMethods(), getBookingSettings(), getSite()]);
   const cutoff = describeMinutes(rules.balanceCutoffHours * 60);
   const partPay = rules.partPayPercent < 100;
+  const noAdvance = rules.partPayPercent <= 0;
 
   const steps: { icon: LucideIcon; title: string; text: string }[] = [
     { icon: CalendarCheck, title: "Pick your fare", text: "Search your route and see the fixed fare, with GST shown separately, before you pay anything." },
-    { icon: CreditCard, title: "Pay securely online", text: partPay ? `Pay the full amount, or just ${rules.partPayPercent}% to reserve your cab.` : "Pay the full amount to reserve your cab." },
+    { icon: CreditCard, title: "Pay securely online", text: noAdvance ? "Reserve your cab without paying anything now, or pay the full amount online." : partPay ? `Pay the full amount, or just ${rules.partPayPercent}% to reserve your cab.` : "Pay the full amount to reserve your cab." },
     { icon: Ticket, title: "Get your ticket", text: "Your e-ticket and invoice arrive by email and stay in My Trips." },
   ];
 
@@ -91,7 +92,7 @@ export default async function PaymentOptionsPage() {
       >
         <HeaderChip icon={<ShieldCheck />}>Secured by Razorpay</HeaderChip>
         <HeaderChip icon={<FileText />}>GST invoice</HeaderChip>
-        {partPay ? <HeaderChip icon={<Wallet />}>Reserve with {rules.partPayPercent}%</HeaderChip> : null}
+        {partPay ? <HeaderChip icon={<Wallet />}>{noAdvance ? "Reserve with no advance" : `Reserve with ${rules.partPayPercent}%`}</HeaderChip> : null}
       </PlainHeader>
 
       <section className="section pt-6!">
@@ -108,7 +109,9 @@ export default async function PaymentOptionsPage() {
                   </div>
                   <p className="mt-3 text-[15px] leading-relaxed text-white/80">
                     Pay on the website with UPI, cards or net banking.{" "}
-                    {partPay
+                    {noAdvance
+                      ? `Reserve with no advance: your booking is confirmed at once, and you pay online until ${cutoff} before departure, or to the driver at the end of the trip.`
+                      : partPay
                       ? `Reserve with ${rules.partPayPercent}% now; the balance can be paid online until ${cutoff} before departure, or to the driver at the end of the trip.`
                       : "Your booking is confirmed the moment the payment goes through."}
                   </p>

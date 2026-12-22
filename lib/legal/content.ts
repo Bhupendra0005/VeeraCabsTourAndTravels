@@ -60,7 +60,7 @@ export function termsSections(s: BookingSettings): LegalSection[] {
     title: "2. Fares and payment",
     body: [
       `Fares are fixed per route and vehicle and are shown before you pay. GST at ${s.gstPercent}% is added and shown separately.`,
-      `You can reserve by paying ${s.partPayPercent}% of the total (part pay) or the full amount. The balance can be paid online until ${describeMinutes(s.balanceCutoffHours * 60)} before departure, or to the driver at the end of the trip.`,
+      `You can reserve ${s.partPayPercent > 0 ? `by paying ${s.partPayPercent}% of the total (part pay) or the full amount` : "without paying anything in advance, or by paying the full amount"}. The balance can be paid online until ${describeMinutes(s.balanceCutoffHours * 60)} before departure, or to the driver at the end of the trip.`,
       "Payments are processed by Razorpay. We do not store your card or UPI details.",
     ],
   },
